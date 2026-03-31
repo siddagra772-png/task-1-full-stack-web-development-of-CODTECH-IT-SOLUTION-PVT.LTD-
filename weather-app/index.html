@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Advanced Weather App</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            transition: 0.5s;
+            color: #333;
+        }
+
+        .container {
+            margin-top: 50px;
+        }
+
+        input, button {
+            padding: 10px;
+            margin: 10px;
+            border-radius: 5px;
+            border: none;
+        }
+
+        button {
+            background-color: black;
+            color: white;
+            cursor: pointer;
+        }
+
+        #weather {
+            background: white;
+            display: inline-block;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            min-width: 250px;
+        }
+
+        .icon {
+            font-size: 60px;
+            display: inline-block;
+        }
+
+        .loading {
+            font-size: 20px;
+        }
+
+        /* 🌈 Backgrounds */
+        .clear { background: linear-gradient(to right, #fceabb, #f8b500); }
+        .rain { background: linear-gradient(to right, #4e54c8, #8f94fb); }
+        .clouds { background: linear-gradient(to right, #bdc3c7, #2c3e50); }
+        .snow { background: linear-gradient(to right, #e6dada, #274046); }
+
+        /* ☀️ Sun Animation */
+        .sun {
+            animation: rotateSun 3s linear infinite;
+        }
+        @keyframes rotateSun {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* ☁️ Cloud Animation */
+        .cloud {
+            animation: moveCloud 2s ease-in-out infinite alternate;
+        }
+        @keyframes moveCloud {
+            from { transform: translateX(-15px); }
+            to { transform: translateX(15px); }
+        }
+
+        /* 🌧 Rain Animation */
+        .rainIcon {
+            animation: rainDrop 0.8s infinite alternate;
+        }
+        @keyframes rainDrop {
+            from { transform: translateY(-5px); }
+            to { transform: translateY(10px); }
+        }
+
+        /* ❄️ Snow Animation */
+        .snowIcon {
+            animation: snowFall 1s linear infinite;
+        }
+        @keyframes snowFall {
+            from { transform: translateY(-10px); opacity: 0.5; }
+            to { transform: translateY(10px); opacity: 1; }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🌦 Weather App</h1>
+
+    <input type="text" id="city" placeholder="Enter city">
+    <button onclick="getWeather()">Search</button>
+
+    <div id="weather"></div>
+</div>
+
+<script>
+document.getElementById("city").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") getWeather();
+});
+
+async function getWeather() {
+
+    const city = document.getElementById("city").value;
+    const apiKey = "7862b817094e0c14da0fecb36f935ea5"; // 🔥 replace
+
+    document.getElementById("weather").innerHTML = "<p class='loading'>Loading...</p>";
+
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+    try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        console.log(data);
+
+        if (data.cod != 200) {
+            document.getElementById("weather").innerHTML = "❌ City not found";
+            return;
+        }
+
+        let weatherType = data.weather[0].main.toLowerCase();
+
+        let icon = "☁️";
+        let className = "cloud";
+
+        if (weatherType === "clear") {
+            icon = "☀️";
+            className = "sun";
+        }
+        else if (weatherType === "rain") {
+            icon = "🌧️";
+            className = "rainIcon";
+        }
+        else if (weatherType === "snow") {
+            icon = "❄️";
+            className = "snowIcon";
+        }
+        else if (weatherType === "clouds") {
+            icon = "☁️";
+            className = "cloud";
+        }
+
+        // 🌈 change background
+        document.body.className = weatherType;
+
+        document.getElementById("weather").innerHTML = `
+            <div class="icon ${className}">${icon}</div>
+            <h2>${data.name}</h2>
+            <p>🌡 Temp: ${data.main.temp} °C</p>
+            <p>🤗 Feels like: ${data.main.feels_like} °C</p>
+            <p>💧 Humidity: ${data.main.humidity}%</p>
+            <p>🌬 Wind: ${data.wind.speed} m/s</p>
+            <p>🌥 ${data.weather[0].description}</p>
+        `;
+
+    } catch (error) {
+        console.log(error);
+        document.getElementById("weather").innerHTML = "⚠️ Error fetching data";
+    }
+}
+</script>
+
+</body>
+</html>
